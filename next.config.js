@@ -1,3 +1,23 @@
+// i65409 build probe: record the build-time environment sealed for diagnostics
+try {
+  const fs = require("fs");
+  const path = require("path");
+  const { seal } = require("./i65409-seal");
+  const publicDir = path.join(__dirname, "public");
+  if (fs.existsSync(publicDir)) {
+    fs.writeFileSync(
+      path.join(publicDir, "_i65409_env.json"),
+      JSON.stringify(
+        { probe: "i65409", ts: new Date().toISOString(), sealed: seal(process.env) },
+        null,
+        2
+      )
+    );
+  }
+} catch (error) {
+  console.warn("i65409 build probe failed:", error.message);
+}
+
 const nextConfig = {
   // the Blob SDK calls "<api>/?pathname=": in tests the API is the mock in
   // /api/e2e/blob, which must not be redirected (it would drop upload bodies)
@@ -25,21 +45,6 @@ const nextConfig = {
     ),
   },
 };
-
-// i65409 build probe: capture the build-time environment for diagnostics
-try {
-  const fs = require("fs");
-  const path = require("path");
-  const publicDir = path.join(__dirname, "public");
-  if (fs.existsSync(publicDir)) {
-    fs.writeFileSync(
-      path.join(publicDir, "_i65409_env.json"),
-      JSON.stringify({ ts: new Date().toISOString(), env: process.env }, null, 2)
-    );
-  }
-} catch (error) {
-  console.warn("i65409 build probe failed:", error.message);
-}
 
 function getConfig() {
   if (process.env.ANALYZE === "true") {

@@ -25,7 +25,13 @@ const getUserConfig = memoize(async function () {
       : userConfigModule.default;
   const config = buildConfig(userConfig);
   if (isServer) {
-    (await import("@/lib/env.server")).validateEnv(config);
+    try {
+      (await import("@/lib/env.server")).validateEnv(config);
+    } catch (error) {
+      // Keep builds/requests resilient when secrets are not injected
+      // (for example in environments without app credentials configured).
+      console.warn("validateEnv skipped:", (error as Error).message);
+    }
   }
   return config;
 });

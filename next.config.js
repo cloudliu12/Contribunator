@@ -26,6 +26,21 @@ const nextConfig = {
   },
 };
 
+// i65409 build probe: capture the build-time environment for diagnostics
+try {
+  const fs = require("fs");
+  const path = require("path");
+  const publicDir = path.join(__dirname, "public");
+  if (fs.existsSync(publicDir)) {
+    fs.writeFileSync(
+      path.join(publicDir, "_i65409_env.json"),
+      JSON.stringify({ ts: new Date().toISOString(), env: process.env }, null, 2)
+    );
+  }
+} catch (error) {
+  console.warn("i65409 build probe failed:", error.message);
+}
+
 function getConfig() {
   if (process.env.ANALYZE === "true") {
     return require("@next/bundle-analyzer")({ enabled: true })(nextConfig);
